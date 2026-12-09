@@ -1,7 +1,7 @@
 # Cada mudança na main vira uma versão do SindiHoje para Windows, publicada nos Releases.
 # O app instalado confere os Releases, baixa a versão nova e o site mostra o aviso para
-# reiniciar. A versão é a base do package.json (1.15) mais o número desta execução:
-# 1.15.1, 1.15.2… sempre maior que a anterior, sem ninguém precisar aumentar.
+# reiniciar. A versão é a base do package.json (2.0) mais o número desta execução:
+# 2.0.1, 2.0.2… sempre maior que a anterior, sem ninguém precisar aumentar.
 name: Publicar
 
 on:
