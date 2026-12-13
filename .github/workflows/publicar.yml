@@ -47,6 +47,16 @@ jobs:
         run: npx electron-builder --win nsis --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # O instalador com as telas do app (instalador/): pequeno, baixa o SindiHoje-Setup desta
+      # versão e instala em silêncio. É o arquivo que a página de download do site oferece.
+      - name: Gerar o instalador com as telas do app
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ./instalador/compilar.ps1
+          $tag = "v$(node -p "require('./package.json').version")"
+          gh release upload $tag instalador/dist/SindiHoje-Instalador.exe --clobber
       - name: Publicar a versão
         shell: bash
         env:

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Instalar o SindiHoje</title>
+<!--
+  As telas do instalador do SindiHoje para Windows, com o visual do app: fonte Inter, fundo claro,
+  botões verdes com canto de um quarto da altura e o painel petróleo da página de download.
+  O programa (Programa.cs) manda o estado por chrome.webview e recebe os cliques pelo mesmo canal.
+  Aberto no navegador, sem o programa, mostra as telas em sequência para conferir o visual
+  (?tela=baixando, ?tela=pronto…).
+-->
+<style>
+  @font-face { font-family: Inter; font-weight: 400; src: url(Inter-Regular.ttf); }
+  @font-face { font-family: Inter; font-weight: 700; src: url(Inter-Bold.ttf); }
+  @font-face { font-family: Inter; font-weight: 900; src: url(Inter-Black.ttf); }
+  :root {
+    --fundo: #F8FBFA; --texto: #1C2726; --suave: #55625F; --linha: #D3DCD9;
+    --verde: #0F8F83; --verde-escuro: #006F67; --verde-claro: #4FC7B9; --petroleo: #0B4A5E;
+    --vermelho: #D8343D;
+    --curva: cubic-bezier(.2, .8, .2, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: Inter, "Segoe UI", sans-serif; background: var(--fundo); color: var(--texto);
+    font-size: 17px; line-height: 25px; -webkit-font-smoothing: antialiased;
+    display: grid; grid-template-columns: 1fr 248px; user-select: none; cursor: default;
+  }
+  main { position: relative; padding: 40px 48px 40px 48px; display: flex; flex-direction: column; }
+  .nome { height: 30px; width: auto; align-self: flex-start; }
+  aside {
+    background: var(--petroleo); display: flex; flex-direction: column; justify-content: space-between;
+    padding: 40px 32px;
+  }
+  aside img { width: 64px; height: auto; }
+  aside p { color: #fff; font-weight: 700; font-size: 22px; line-height: 29px; letter-spacing: -.2px; }
+  aside p span { color: var(--verde-claro); }
+
+  .tela { display: none; flex: 1; flex-direction: column; margin-top: 40px; }
+  .tela.ativa { display: flex; animation: entra .28s var(--curva) both; }
+  @keyframes entra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  h1 { font-weight: 900; font-size: 34px; line-height: 40px; letter-spacing: -1px; max-width: 15ch; }
+  .tela p { margin-top: 16px; color: var(--suave); max-width: 34ch; }
+  .tela p strong { color: var(--texto); }
+  .acoes { margin-top: auto; display: flex; align-items: center; gap: 20px; }
+
+  button {
+    font: inherit; font-weight: 700; color: #fff; background: var(--verde-escuro); border: 0;
+    min-height: 50px; padding: 0 28px; border-radius: 12px; cursor: pointer;
+    transition: background .2s var(--curva), transform .2s var(--curva);
+  }
+  button:hover { background: var(--verde); }
+  button:active { transform: scale(.97); }
+  button:focus-visible { outline: 3px solid rgba(15, 143, 131, .35); outline-offset: 3px; }
+  .secundario { background: transparent; color: var(--verde-escuro); padding: 0 8px; }
+  .secundario:hover { background: rgba(15, 143, 131, .08); }
+
+  .barra { margin-top: 32px; height: 8px; border-radius: 4px; background: #E1E8E6; overflow: hidden; max-width: 380px; }
+  .barra div { height: 100%; width: 0; border-radius: 4px; background: var(--verde); transition: width .3s var(--curva); }
+  .detalhe { margin-top: 12px; color: var(--suave); font-variant-numeric: tabular-nums; }
+
+  .feito {
+    width: 56px; height: 56px; border-radius: 50%; background: var(--verde); display: grid; place-items: center;
+    margin-bottom: 20px; animation: entra .28s var(--curva) .1s both;
+  }
+  .erro h1 { color: var(--texto); }
+  .erro .marca { color: var(--vermelho); font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <img class="nome" src="nome.svg" alt="SindiHoje">
+
+  <section class="tela" id="inicio">
+    <h1>Sua agenda de síndico no computador</h1>
+    <p id="inicio-texto">O SindiHoje abre numa janela própria, com atalho na área de trabalho. Leva menos de um minuto.</p>
+    <div class="acoes"><button data-acao="instalar" id="instalar">Instalar o SindiHoje</button></div>
+  </section>
+
+  <section class="tela" id="baixando">
+    <h1>Baixando o SindiHoje</h1>
+    <p>Pode continuar usando o computador enquanto isso.</p>
+    <div class="barra"><div id="baixando-barra"></div></div>
+    <div class="detalhe" id="baixando-detalhe">Começando…</div>
+  </section>
+
+  <section class="tela" id="permissao">
+    <h1>Falta a sua permissão</h1>
+    <p>O Windows vai perguntar se o SindiHoje pode fazer alterações no computador. <strong>Clique em Sim</strong> para continuar.</p>
+  </section>
+
+  <section class="tela" id="instalando">
+    <h1>Instalando</h1>
+    <p>Copiando o SindiHoje para Arquivos de Programas e criando os atalhos.</p>
+    <div class="barra"><div id="instalando-barra"></div></div>
+  </section>
+
+  <section class="tela" id="pronto">
+    <div class="feito">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </div>
+    <h1>Pronto!</h1>
+    <p>O SindiHoje está no seu computador, na área de trabalho e no menu Iniciar. As versões novas chegam sozinhas.</p>
+    <div class="acoes"><button data-acao="abrir">Abrir o SindiHoje</button></div>
+  </section>
+
+  <section class="tela erro" id="erro">
+    <h1 id="erro-titulo">Não deu para instalar</h1>
+    <p id="erro-texto"></p>
+    <div class="acoes">
+      <button data-acao="instalar">Tentar de novo</button>
+      <button class="secundario" data-acao="fechar">Fechar</button>
+    </div>
+  </section>
+</main>
+<aside>
+  <img src="simbolo-branco.svg" alt="">
+  <p>Cada prazo do condomínio, <span>em&nbsp;dia.</span></p>
+</aside>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const mb = (bytes) => Math.round(bytes / 1048576);
+
+  // Texto e título de cada problema, em frases que dizem o que fazer.
+  const Erros = {
+    internet: ['Sem conexão com a internet', 'Para instalar, o SindiHoje precisa baixar o programa. Confira a internet e tente de novo.'],
+    permissao: ['Faltou a permissão do Windows', 'Sem o "Sim" na pergunta do Windows, o SindiHoje não consegue se instalar. Tente de novo e clique em Sim.'],
+    arquivo: ['O arquivo chegou com defeito', 'O download veio incompleto. Tentar de novo baixa tudo outra vez.'],
+    instalacao: ['A instalação não terminou', 'Feche o SindiHoje, se estiver aberto, e tente de novo.'],
+  };
+
+  let animacao = null;
+  function mostrar(estado) {
+    document.querySelectorAll('.tela').forEach((t) => t.classList.toggle('ativa', t.id === estado.tela));
+    clearInterval(animacao);
+    if (estado.tela === 'inicio' && estado.instalado) {
+      $('inicio-texto').textContent = 'O SindiHoje já está neste computador. Instalar de novo traz a versão mais nova.';
+    }
+    if (estado.tela === 'baixando') {
+      const parte = estado.total ? estado.feito / estado.total : 0;
+      $('baixando-barra').style.width = `${Math.round(parte * 100)}%`;
+      $('baixando-detalhe').textContent = estado.total ? `${mb(estado.feito)} de ${mb(estado.total)} MB` : 'Começando…';
+    }
+    if (estado.tela === 'instalando') {
+      // O instalador do Windows não conta o progresso: a barra anda sozinha e desacelera perto
+      // do fim, e só completa quando ele termina (a tela muda para "Pronto").
+      let feito = 0;
+      animacao = setInterval(() => {
+        feito += (0.92 - feito) * 0.06;
+        $('instalando-barra').style.width = `${feito * 100}%`;
+      }, 300);
+    }
+    if (estado.tela === 'erro') {
+      const [titulo, texto] = Erros[estado.motivo] ?? Erros.instalacao;
+      $('erro-titulo').textContent = titulo;
+      $('erro-texto').textContent = texto;
+    }
+  }
+
+  const webview = window.chrome?.webview;
+  document.addEventListener('click', (e) => {
+    const acao = e.target.closest('[data-acao]')?.dataset.acao;
+    if (acao) webview?.postMessage(acao);
+  });
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+  // Enter aperta o botão principal da tela (sem foco automático, que desenharia o contorno).
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.target.closest?.('button')) document.querySelector('.tela.ativa button')?.click();
+  });
+
+  if (webview) {
+    webview.addEventListener('message', (e) => mostrar(e.data));
+    webview.postMessage('pronta');
+  } else {
+    // Fora do programa: só para conferir o visual.
+    const tela = new URLSearchParams(location.search).get('tela') ?? 'inicio';
+    mostrar({ tela, feito: 41943040, total: 121634816, motivo: 'internet' });
+  }
+</script>
+</body>
+</html>
