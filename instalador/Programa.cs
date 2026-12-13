@@ -260,8 +260,12 @@ class Janela : Form
                         // O electron-builder grava "SindiHoje 2.0.7": o nome e a versão.
                         string exibido = app == null ? "" : (app.GetValue("DisplayName") as string) ?? "";
                         if (exibido != "SindiHoje" && !exibido.StartsWith("SindiHoje ")) continue;
-                        string icone = (app.GetValue("DisplayIcon") as string) ?? "";
-                        string exe = icone.Split(',')[0].Trim('"');
+                        // O SindiHoje.exe fica na pasta do desinstalador ("…\Uninstall SindiHoje.exe"
+                        // /allusers). O DisplayIcon não serve: é o uninstallerIcon.ico.
+                        string desinstalar = (app.GetValue("UninstallString") as string) ?? "";
+                        Match caminho = Regex.Match(desinstalar, "^\"([^\"]+)\"");
+                        if (!caminho.Success) continue;
+                        string exe = Path.Combine(Path.GetDirectoryName(caminho.Groups[1].Value), "SindiHoje.exe");
                         if (File.Exists(exe)) return exe;
                     }
                 }
