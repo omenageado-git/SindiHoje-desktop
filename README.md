@@ -3,7 +3,7 @@
 O app do [SindiHoje](https://sindihoje.expo.app) para Windows: uma janela própria, com o
 navegador embutido (Electron), que abre o SindiHoje publicado.
 
-**Baixar:** [última versão](https://github.com/omenageado-git/SindiHoje-desktop/releases/latest)
+**Baixar:** [última versão](https://github.com/SindiHoje/SindiHoje-desktop/releases/latest)
 (arquivo `SindiHoje-Setup-….exe`).
 
 - As telas e funções chegam com o site, a cada versão, com o aviso para recarregar.

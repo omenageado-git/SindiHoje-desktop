@@ -47,7 +47,7 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "omenageado-git",
+        "owner": "SindiHoje",
         "repo": "SindiHoje-desktop",
         "releaseType": "draft"
       }
@@ -62,6 +62,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/omenageado-git/SindiHoje-desktop.git"
+    "url": "https://github.com/SindiHoje/SindiHoje-desktop.git"
   }
 }
